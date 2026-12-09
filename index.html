@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Art Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>Picture to ASCII</h1>
+    <p class="sub">Choose an image and it turns into text characters. Dark areas get dense characters, light areas get sparse ones.</p>
+
+    <div class="layout">
+      <section class="controls" aria-label="Controls">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an image">
+          <strong>Drop an image here</strong>
+          or click to choose a file
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+
+        <label>
+          <span class="row"><span>Width in characters</span><output id="widthOut">100</output></span>
+          <input type="range" id="width" min="20" max="200" value="100">
+        </label>
+
+        <label>
+          Character set
+          <select id="charset">
+            <option value="classic">Classic</option>
+            <option value="blocks">Blocks</option>
+            <option value="minimal">Minimal</option>
+            <option value="detailed">Detailed</option>
+          </select>
+        </label>
+
+        <label class="check"><input type="checkbox" id="color"> Color</label>
+        <label class="check"><input type="checkbox" id="invert"> Invert brightness</label>
+
+        <div class="btns">
+          <button id="copy" type="button">Copy text</button>
+          <button id="download" type="button" class="ghost">Download .txt</button>
+          <button id="sample" type="button" class="ghost">Try a sample</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+
+      <div class="result">
+        <section class="stage" id="stage" aria-label="ASCII output">
+          <pre id="out"><span class="empty">Your ASCII art will appear here.</span></pre>
+        </section>
+        <p id="stats"></p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
