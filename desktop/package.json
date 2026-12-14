@@ -1,0 +1,59 @@
+{
+  "name": "ascii-camera",
+  "version": "1.0.0",
+  "description": "Turn your webcam into live ASCII art for streaming",
+  "main": "main.js",
+  "scripts": {
+    "prepare-web": "node scripts/copy-web.js",
+    "start": "npm run prepare-web && electron .",
+    "dist": "npm run prepare-web && electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.asciicamera.app",
+    "productName": "ASCII Camera",
+    "files": [
+      "main.js",
+      "preload.js",
+      "vcam.js",
+      "app/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vcam",
+        "to": "softcam",
+        "filter": [
+          "x64/*.dll",
+          "Win32/*.dll",
+          "softcam-LICENSE.txt"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "artifactName": "ASCII-Camera-Setup.${ext}",
+      "include": "build/installer.nsh"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.5.0"
+  }
+}

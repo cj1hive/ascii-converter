@@ -1,0 +1,50 @@
+# Builds the Windows installer (with the virtual camera) on a Windows machine
+# and attaches it to a GitHub Release.
+#
+# To publish a version: push a tag, for example
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# You can also run it by hand from the Actions tab.
+name: Build desktop installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build the virtual camera driver (softcam)
+        shell: pwsh
+        run: ./desktop/scripts/build-softcam.ps1
+
+      - name: Build the installer
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run dist
+
+      - name: Keep the installer as a download from this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASCII-Camera-Setup
+          path: desktop/dist/ASCII-Camera-Setup.exe
+
+      - name: Attach the installer to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/dist/ASCII-Camera-Setup.exe

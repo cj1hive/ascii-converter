@@ -1,0 +1,7 @@
+node_modules/
+dist/
+app/
+# Built by scripts/build-softcam.ps1 (the CI does this for you)
+vcam/x64/
+vcam/Win32/
+vcam/softcam-LICENSE.txt

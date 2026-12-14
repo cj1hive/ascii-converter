@@ -14,19 +14,26 @@ function escapeHtml(ch) {
     .replace(/"/g, '&quot;');
 }
 
-// Turns an image (or canvas) into ASCII.
-// options: { cols, charset, invert, color }
-// Returns { text, html, cols, rows }
-export function convertToAscii(source, { cols, charset, invert, color }) {
-  const srcWidth = source.naturalWidth || source.width;
-  const srcHeight = source.naturalHeight || source.height;
+// Turns an image, a video frame, or a canvas into ASCII.
+// options: { cols, charset, invert, color, mirror }
+// Returns { text, html, cols, rows, colors, color }
+export function convertToAscii(source, { cols, charset, invert, color, mirror }) {
+  const srcWidth = source.naturalWidth || source.videoWidth || source.width;
+  const srcHeight = source.naturalHeight || source.videoHeight || source.height;
   const rows = Math.max(1, Math.round(cols * (srcHeight / srcWidth) * CHAR_ASPECT));
 
   // Draw the image small: one pixel on this canvas becomes one character
   canvas.width = cols;
   canvas.height = rows;
   ctx.clearRect(0, 0, cols, rows);
+  ctx.save();
+  if (mirror) {
+    // Flip left and right
+    ctx.translate(cols, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(source, 0, 0, cols, rows);
+  ctx.restore();
   const data = ctx.getImageData(0, 0, cols, rows).data; // r, g, b, a, r, g, b, a, ...
 
   // Color mode has a dark background, so bright pixels get the dense characters.
@@ -37,6 +44,7 @@ export function convertToAscii(source, { cols, charset, invert, color }) {
   // Transparent pixels count as black in color mode and white otherwise
   const background = color ? 0 : 255;
 
+  const colors = new Uint8ClampedArray(cols * rows * 3); // r, g, b of every character
   let text = ''; // plain characters, used for copying
   let html = ''; // the same characters wrapped in colored spans
 
@@ -55,6 +63,12 @@ export function convertToAscii(source, { cols, charset, invert, color }) {
       const index = Math.floor((brightness / 255) * (ramp.length - 1));
       const ch = ramp[index];
 
+      // Remember the color so it can be drawn into an image later
+      const c = (y * cols + x) * 3;
+      colors[c] = r;
+      colors[c + 1] = g;
+      colors[c + 2] = b;
+
       text += ch;
       if (color) {
         html += ch === ' '
@@ -66,5 +80,5 @@ export function convertToAscii(source, { cols, charset, invert, color }) {
     html += '\n';
   }
 
-  return { text, html, cols, rows };
+  return { text, html, cols, rows, colors, color };
 }
