@@ -96,6 +96,18 @@ export function isStreamView() {
   return document.body.classList.contains('stream');
 }
 
+// The webcam button switches between starting and stopping the camera
+export function setCameraButton(running) {
+  el.camera.textContent = running ? 'Stop webcam' : 'Use webcam';
+}
+
+// Shows the empty message again
+export function clearOutput() {
+  el.stage.classList.remove('filled', 'dark');
+  el.out.innerHTML = '<span class="empty">Your ASCII art will appear here.</span>';
+  el.stats.textContent = '';
+}
+
 // Fills the camera list with the connected cameras and selects the given one
 export function fillCameraSelect(cameras, selectedId) {
   el.cameraSelect.replaceChildren(new Option('Default camera', ''));

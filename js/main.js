@@ -2,13 +2,13 @@
 import { convertToAscii } from './converter.js';
 import { createGpuRenderer } from './gpuRenderer.js';
 import { loadMediaFile, createSample } from './mediaLoader.js';
-import { startCamera, stopCamera, listCameras, cameraId } from './camera.js';
+import { startCamera, stopCamera, listCameras, cameraId, virtualCameraListed } from './camera.js';
 import { createPng } from './exporter.js';
 import { createVirtualCamera } from './virtualCamera.js';
 import {
   el, getOptions, showResult, showStats, prepareStage, showLive, fitFont,
   setStreamView, isStreamView, setStatus, showVideoControls, setPlayLabel, setSeek,
-  downloadText, downloadBlob, copyText, fillCameraSelect,
+  downloadText, downloadBlob, copyText, fillCameraSelect, clearOutput, setCameraButton,
 } from './ui.js';
 
 // Draws live video on the graphics card. It is null if WebGL is not available,
@@ -93,6 +93,8 @@ function useSource(newSource, camera = false) {
   source = newSource;
   isCamera = camera;
   setStatus('');
+  setCameraButton(camera);
+  if (!isVideo()) stopVirtualCamera(); // a still image has nothing to send
 
   showVideoControls(isVideo() && !camera);
   showLive(isVideo() && Boolean(gpu));
@@ -171,6 +173,7 @@ async function startSelectedCamera() {
   try {
     const video = await startCamera(el.cameraSelect.value);
     useSource(video, true);
+    if (vcamWanted) await startVirtualCamera();
     // Now that the camera was allowed, the list has real names
     const id = cameraId(video);
     try { localStorage.setItem('camera', id); } catch { /* storage is not available */ }
@@ -180,7 +183,8 @@ async function startSelectedCamera() {
   }
 }
 
-el.camera.addEventListener('click', startSelectedCamera);
+// The button starts the selected camera, or releases it when it is running
+el.camera.addEventListener('click', () => (isCamera ? releaseWebcam() : startSelectedCamera()));
 // Choosing another camera while one is running switches to it
 el.cameraSelect.addEventListener('change', () => { if (isCamera) startSelectedCamera(); });
 // Plugging in or removing a camera updates the list
@@ -194,27 +198,65 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Virtual camera (desktop app) ----------
+// The "ASCII Camera" device is turned on automatically when the webcam starts,
+// unless the person turned it off with the button.
+let vcamWanted = true;
+
+async function startVirtualCamera() {
+  if (!vcam || vcam.isOn()) return;
+  if (!gpu) {
+    setStatus('The virtual camera needs WebGL, which is not available here.');
+    return;
+  }
+  const result = await vcam.start();
+  if (!result.ok) {
+    setStatus(result.error);
+    return;
+  }
+  el.vcam.textContent = 'Stop virtual camera';
+
+  // Check that Windows really lists the device (the installer adds it)
+  if ((await virtualCameraListed()) === false) {
+    setStatus('ASCII Camera is running, but Windows does not list it as a camera yet. '
+      + 'Reinstall the app and accept the administrator prompt, then restart Discord.');
+    return;
+  }
+  setStatus(isVideo()
+    ? 'ASCII Camera is on. In Discord, choose "ASCII Camera" as your camera.'
+    : 'ASCII Camera is on. Click Use webcam to send video. In Discord, choose "ASCII Camera".');
+}
+
+// Turns the virtual camera off. Apps that use it see no signal.
+async function stopVirtualCamera() {
+  if (!vcam || !vcam.isOn()) return;
+  await vcam.stop();
+  el.vcam.textContent = 'Start virtual camera';
+}
+
+// Turns the webcam off: the camera light goes out and other apps can use the camera again
+async function releaseWebcam() {
+  if (!isCamera) return;
+  await stopVirtualCamera();
+  stopSource();
+  source = null;
+  isCamera = false;
+  setCameraButton(false);
+  showLive(false);
+  clearOutput();
+  setStatus('The camera was released.');
+}
+
 if (vcam) {
   el.vcam.addEventListener('click', async () => {
     if (vcam.isOn()) {
+      vcamWanted = false;
       await vcam.stop();
       el.vcam.textContent = 'Start virtual camera';
       setStatus('Virtual camera stopped.');
-      return;
+    } else {
+      vcamWanted = true;
+      await startVirtualCamera();
     }
-    if (!gpu) {
-      setStatus('The virtual camera needs WebGL, which is not available here.');
-      return;
-    }
-    const result = await vcam.start();
-    if (!result.ok) {
-      setStatus(result.error);
-      return;
-    }
-    el.vcam.textContent = 'Stop virtual camera';
-    setStatus(isVideo()
-      ? 'Virtual camera is on. In Discord, choose "DirectShow Softcam" as your camera.'
-      : 'Virtual camera is on. Click Use webcam to send video. In Discord, choose "DirectShow Softcam".');
   });
 }
 
@@ -275,4 +317,10 @@ el.downloadPng.addEventListener('click', async () => {
 // Refit the text when the window changes size
 window.addEventListener('resize', () => {
   if (source) fitFont();
+});
+
+// Closing the window releases the camera and the virtual camera
+window.addEventListener('pagehide', () => {
+  if (isCamera) stopCamera(source);
+  if (vcam) vcam.stop();
 });

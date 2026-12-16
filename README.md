@@ -4,14 +4,12 @@ A web app that turns any picture, video, or live webcam into ASCII art. Upload a
 
 Built with plain HTML, CSS, and JavaScript (ES modules). No frameworks or build tools.
 
-You can try it online https://ascii-converter-with-color.vercel.app/
-
 ## Features
 
 - Choose an image or video from your computer, or drag and drop it
 - Videos play as live ASCII, with a play/pause button and a progress bar
 - Live webcam mode, drawn on the graphics card (WebGL) for the lowest possible delay
-- Detects the connected cameras, lets you pick one, and remembers your choice (the virtual camera is never used as the source)
+- Detects the connected cameras, lets you pick one, and remembers your choice (the ASCII Camera device is never used as the source)
 - Mirror option and a Stream view that shows only the art, ready to share on Discord or OBS
 - A Windows desktop app with a virtual camera, so Discord and other apps can show the ASCII picture as your camera (see below)
 - Adjustable width from 20 to 200 characters
@@ -94,7 +92,7 @@ Copying and downloading use a fresh conversion of the frame that is on screen at
 
 The `desktop/` folder wraps the web app in an Electron window called **ASCII Camera**. Compared with a browser tab it:
 
-- adds a **virtual camera**, so Discord, OBS, Zoom and similar apps list "DirectShow Softcam" as a camera and show the live ASCII picture
+- adds a **virtual camera**, so Discord, OBS, Zoom and similar apps list a camera called "ASCII Camera" and show the live ASCII picture
 - keeps rendering at full speed when the window is covered or in the background (browsers slow tabs down)
 - has a fixed window title, so it is easy to find when sharing a window
 - has no browser toolbar, and F11 toggles full screen
@@ -107,15 +105,47 @@ Windows only lists a camera if a driver registers it, and a normal program canno
 2. `virtualCamera.js` copies each frame into a 1280 x 720 picture, in the blue-green-red order the driver expects (up to 30 frames per second).
 3. The frame goes to the main process (`preload.js`, `main.js`), and `vcam.js` hands it to `softcam.dll` through [koffi](https://koffi.dev). The driver is created with a frame rate of 0, so every frame is delivered immediately.
 
+The installer adds the device to Windows once, and it stays in the camera list. It shows the ASCII picture whenever the app is running with the webcam on, and a blank picture otherwise. Windows does not allow a camera to appear and disappear on demand.
+
+Before building, `desktop/scripts/patch-softcam.js` renames the driver from "DirectShow Softcam" to "ASCII Camera" and gives it its own ID, so it does not clash with other apps that use softcam.
+
 Only one softcam camera can exist at a time. If starting it fails, another program is probably using it.
 
 ### Using it on Discord
 
 1. Install and open ASCII Camera, then click **Use webcam**.
-2. Click **Start virtual camera**.
-3. In Discord, open **User Settings, Voice & Video** and choose **DirectShow Softcam** as your camera. If it is missing from the list, restart Discord.
+2. The app turns on the **ASCII Camera** device by itself. (The **Start/Stop virtual camera** button switches it off and on.)
+3. In Discord, open **User Settings, Voice & Video** and choose **ASCII Camera** as your camera. If it is missing from the list, restart Discord.
 
 If you prefer not to use the virtual camera, click **Stream view** and share the "ASCII Camera" window with **Share Your Screen**.
+
+### Supported systems
+
+| System | Virtual camera |
+| --- | --- |
+| Windows 10 and 11, 64-bit | Supported. This is what the installer is built for. |
+| macOS | Not included. It needs a CoreMediaIO camera extension, a system extension that must be built with Xcode, signed and notarized with an Apple Developer account, and approved by the user in System Settings. |
+| Linux | Not included. It needs the `v4l2loopback` kernel module (installed with root permission), with frames written to its video device. |
+
+On macOS and Linux the app still opens and shows the live preview, and it says "The virtual camera only works on Windows."
+
+### What the installer adds, and why
+
+A browser or a normal program cannot add a camera to the operating system. Windows lists a camera only when a driver registers it. The installer therefore adds these Windows components:
+
+- **Administrator permission.** Windows shows a permission prompt (UAC), because registering a camera changes machine-wide settings (the registry under `HKEY_LOCAL_MACHINE`). Without it, the ASCII Camera device cannot be added.
+- **The ASCII Camera driver (`softcam.dll`).** A small user-mode DirectShow video source, built from softcam and renamed. It is copied next to the app (`resources\softcam`) and registered with `regsvr32`, in a 64-bit and a 32-bit version so that apps of both kinds can see it. It is not a kernel driver, so it needs no reboot and no driver-signing certificate. It is built with the C++ runtime inside the DLL, so the Visual C++ Redistributable is not needed.
+- **If registering fails,** the installer shows a message and the app still works as a preview. The app also checks, once the camera is on, that Windows lists "ASCII Camera", and tells you if it does not.
+- **Uninstalling** removes the registration, so the device disappears from the camera list.
+
+Two Windows settings can still block the cameras (Settings, Privacy & security, Camera): **Camera access** and **Let desktop apps access your camera** must be on, for ASCII Camera and for Discord.
+
+### Starting and stopping
+
+- **Use webcam** opens the camera chosen in the list and turns ASCII Camera on.
+- **Stop virtual camera** turns off only the ASCII Camera device. Apps that were using it see no signal, and the webcam keeps feeding the preview.
+- **Stop webcam** (the same button) releases the physical camera, so its light goes out and other apps can use it again. It also turns off ASCII Camera.
+- Choosing another camera releases the old one first. Closing the app releases everything.
 
 ### Building the installer
 

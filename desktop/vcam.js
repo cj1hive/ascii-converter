@@ -1,6 +1,6 @@
 // Controls the Windows virtual camera from the main process.
 // The virtual camera is "softcam", a DirectShow driver. Apps like Discord list it as
-// a normal camera named "DirectShow Softcam". We send it frames through koffi,
+// a normal camera named "ASCII Camera". We send it frames through koffi,
 // a library that lets JavaScript call functions inside a DLL.
 const { app } = require('electron');
 const fs = require('fs');

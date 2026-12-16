@@ -12,6 +12,10 @@ if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 git clone https://github.com/tshino/softcam.git $work
 git -C $work checkout $commit
 
+# Give the virtual camera its own name ("ASCII Camera") and ID
+node (Join-Path $PSScriptRoot "patch-softcam.js") $work
+if ($LASTEXITCODE -ne 0) { throw "Could not rename the virtual camera" }
+
 foreach ($platform in @("x64", "Win32")) {
   msbuild "$work\softcam.sln" /t:softcam /p:Configuration=Release /p:Platform=$platform /m /v:minimal
   if ($LASTEXITCODE -ne 0) { throw "The softcam build failed for $platform" }

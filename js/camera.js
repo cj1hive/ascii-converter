@@ -2,13 +2,23 @@
 
 // Our own virtual camera shows up in the camera list too. It must never be used as
 // the source, because it would film its own output.
-const isVirtualCamera = (label) => /softcam/i.test(label || '');
+const isVirtualCamera = (label) => /softcam|ascii camera/i.test(label || '');
 
 // Lists the connected cameras. Names are only known after the camera was allowed once.
 export async function listCameras() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
   const devices = await navigator.mediaDevices.enumerateDevices();
   return devices.filter((d) => d.kind === 'videoinput' && !isVirtualCamera(d.label));
+}
+
+// Does Windows list "ASCII Camera" as a camera? That means the installer registered it.
+// Gives back true or false, or null when camera names are not known yet
+// (they only appear after a camera was allowed once).
+export async function virtualCameraListed() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+  const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+  if (!cameras.some((d) => d.label)) return null;
+  return cameras.some((d) => /ascii camera/i.test(d.label));
 }
 
 // Opens one camera. An empty deviceId means the default camera.
