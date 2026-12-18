@@ -26,7 +26,10 @@ let draggingSeek = false;  // true while the person drags the progress bar
 const isVideo = () => source instanceof HTMLVideoElement;
 
 // The desktop app already has this page, so hide the download note there
-if (/Electron/i.test(navigator.userAgent)) el.promo.hidden = true;
+if (/Electron/i.test(navigator.userAgent)) {
+  el.promo.hidden = true;
+  el.installBtn.hidden = true;
+}
 
 // The Windows virtual camera only exists in the desktop app
 const vcam = window.desktop ? createVirtualCamera(window.desktop.virtualCamera, el.gpu) : null;

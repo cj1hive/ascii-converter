@@ -29,6 +29,7 @@ export const el = {
   out: $('out'),
   gpu: $('gpu'),
   promo: $('appPromo'),
+  installBtn: $('installBtn'),
 };
 
 // Reads the current values of the controls
@@ -104,7 +105,7 @@ export function setCameraButton(running) {
 // Shows the empty message again
 export function clearOutput() {
   el.stage.classList.remove('filled', 'dark');
-  el.out.innerHTML = '<span class="empty">Your ASCII art will appear here.</span>';
+  el.out.textContent = '';
   el.stats.textContent = '';
 }
 

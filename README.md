@@ -23,7 +23,42 @@ Built with plain HTML, CSS, and JavaScript (ES modules). No frameworks or build 
 - Follows the system light or dark theme
 - "Try a sample" button for a quick demo
 
-## Run it locally
+## Get the app
+
+Try the web version at [ascii-converter-with-color.vercel.app](https://ascii-converter-with-color.vercel.app/). To stream with it on Discord and other apps, use the Windows desktop app.
+
+### Install the Windows desktop app
+
+1. Download `ASCII-Camera-Setup.exe` from the [latest release](https://github.com/cj1hive/ascii-converter/releases/latest), or use the **Download for Windows** button on the website.
+2. Run it. Windows asks for administrator permission, because the installer adds the **ASCII Camera** device to your PC. The installer is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
+3. Open ASCII Camera and click **Use webcam**. In Discord, open User Settings, Voice & Video, and choose **ASCII Camera** as your camera. If it is not listed, restart Discord.
+
+### Run it from the repository
+
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org).
+
+```bash
+git clone https://github.com/cj1hive/ascii-converter.git
+cd ascii-converter/desktop
+npm install
+npm start
+```
+
+This opens the desktop app with the live preview. The **ASCII Camera** device needs its driver as well, which the installer normally adds. To add it when running from the repository:
+
+1. Install the [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** workload.
+2. Open **Developer PowerShell for VS** in the repository folder and run `./desktop/scripts/build-softcam.ps1`. This builds the driver into `desktop/vcam`.
+3. Open **Command Prompt as administrator** and register it, using the full path to your copy:
+   ```
+   regsvr32 "C:\path\to\ascii-converter\desktop\vcam\x64\softcam.dll"
+   ```
+4. Run `npm start` again. To remove the device later, run the same command with `/u` after `regsvr32`.
+
+### Build the installer yourself
+
+Fork the repository, push a tag such as `v1.0.0`, and the included GitHub Actions workflow builds the installer for you. See "Building the installer" below for the details, or run the web version locally as described next.
+
+## Run the web version locally
 
 The app uses ES modules, which browsers will not load from a `file://` path. Opening `index.html` by double-clicking will show a blank page. Serve the folder instead:
 
@@ -158,7 +193,7 @@ The installer must be built on Windows, because it includes the virtual camera d
    git push origin v1.0.0
    ```
 3. Wait a few minutes. The workflow builds the driver (`desktop/scripts/build-softcam.ps1`), builds the installer, and attaches `ASCII-Camera-Setup.exe` to a GitHub Release.
-4. In `index.html`, replace `YOUR-USERNAME/YOUR-REPO` in the download link with your own. The `releases/latest/download/` address always points to your newest release.
+4. The download button on the website points to `releases/latest/download/ASCII-Camera-Setup.exe`, which always gives the newest release. If you built from a fork, change that link (and the GitHub link) in `index.html` to your own repository.
 
 You can also run the workflow by hand from the Actions tab and download the installer from the run.
 
@@ -187,6 +222,10 @@ Notes:
 ## Browser support
 
 Works in current versions of Chrome, Edge, Firefox, and Safari.
+
+## License
+
+MIT. You are free to use, change and share the code. See the [LICENSE](LICENSE) file.
 
 ## Credits
 

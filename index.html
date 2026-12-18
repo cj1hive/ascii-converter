@@ -11,8 +11,13 @@
 </head>
 <body>
   <main>
-    <h1>Image and video to ASCII</h1>
-    <p class="sub">Choose an image, a video, or your webcam and it turns into text characters. Dark areas get dense characters, light areas get sparse ones.</p>
+    <header class="topbar">
+      <div class="intro">
+        <h1>Image and video to ASCII</h1>
+        <p class="sub">Choose an image, a video, or your webcam and it turns into text characters. Dark areas get dense characters, light areas get sparse ones.</p>
+      </div>
+      <a class="repo-link" href="https://github.com/cj1hive/ascii-converter" target="_blank" rel="noopener">Open source on GitHub</a>
+    </header>
 
     <aside class="app-promo" id="appPromo" aria-labelledby="promoTitle">
       <div class="promo-text">
@@ -25,11 +30,11 @@
             <li>The app starts <strong>ASCII Camera</strong> for you as soon as the webcam is on.</li>
             <li>In Discord, open <strong>User Settings, Voice &amp; Video</strong> and choose <strong>ASCII Camera</strong> as your camera.</li>
           </ol>
-          <p class="promo-small">No camera option? Click <strong>Stream view</strong> and use <strong>Share Your Screen</strong> on the "ASCII Camera" window instead.</p>
+          <p>No camera option? Click <strong>Stream view</strong> and use <strong>Share Your Screen</strong> on the "ASCII Camera" window instead.</p>
         </details>
       </div>
       <div class="promo-action">
-        <a class="btn" href="https://github.com/cj1hive/ascii-converter/releases/latest/download/ASCII-Camera-Setup.exe">Download for Windows</a>
+        <a class="btn" id="installBtn" href="https://github.com/cj1hive/ascii-converter/releases/latest/download/ASCII-Camera-Setup.exe">Download for Windows</a>
         <span class="promo-note">Windows 10 or 11, 64-bit. The installer asks for administrator permission to add the camera.</span>
       </div>
     </aside>
@@ -88,7 +93,16 @@
 
       <div class="result">
         <section class="stage" id="stage" aria-label="ASCII output">
-          <pre id="out"><span class="empty">Your ASCII art will appear here.</span></pre>
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="9" width="36" height="30" rx="4"></rect>
+              <circle cx="17" cy="20" r="3.5"></circle>
+              <path d="M6 33l10-9 8 7 6-5 12 10"></path>
+            </svg>
+            <p class="empty-title">Your ASCII art will appear here</p>
+            <p class="empty-text">Upload an image, choose a video, or start your webcam.</p>
+          </div>
+          <pre id="out"></pre>
           <canvas id="gpu" hidden aria-label="Live ASCII output"></canvas>
         </section>
         <p id="stats"></p>
